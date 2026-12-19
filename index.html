@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SubnetLab — IPv4 Subnet Calculator | Waqas Ahmad</title>
+<meta name="description" content="SubnetLab: a free IPv4 subnet calculator with binary view. Built by Waqas Ahmad, BS Computer Science student at CUSIT Peshawar.">
+<style>
+  :root{
+    --ink:#0b1220; --ink2:#111c30; --card:#131f36; --line:#22345a;
+    --amber:#f5a623; --amber2:#ffc65c; --text:#eef2f9; --muted:#9db0cf;
+    --green:#3ddc97; --red:#ff7a7a; --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;background:
+    radial-gradient(700px 380px at 85% -10%,rgba(245,166,35,.14),transparent 60%),
+    linear-gradient(rgba(120,150,210,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,150,210,.05) 1px,transparent 1px);
+    background-size:auto,44px 44px,44px 44px;pointer-events:none}
+  .wrap{max-width:1060px;margin:0 auto;padding:34px 22px 50px;position:relative}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+  .logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(145deg,var(--amber),#d98a06);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#14100a;letter-spacing:.5px}
+  h1{font-size:34px;letter-spacing:-.5px}
+  h1 span{color:var(--amber)}
+  .tag{color:var(--muted);font-size:16px;margin:2px 0 26px 70px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:20px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .inputs{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+  label{display:block;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+  input[type=text]{width:100%;background:var(--ink2);border:1.5px solid var(--line);border-radius:12px;color:var(--text);
+    font-family:var(--mono);font-size:24px;padding:13px 16px;outline:none;transition:border-color .15s}
+  input[type=text]:focus{border-color:var(--amber)}
+  input[type=text].bad{border-color:var(--red)}
+  .prefixRow{display:flex;align-items:center;gap:14px}
+  .prefixVal{font-family:var(--mono);font-size:24px;color:var(--amber);min-width:64px;text-align:center;
+    background:var(--ink2);border:1.5px solid var(--line);border-radius:12px;padding:13px 6px}
+  input[type=range]{flex:1;accent-color:var(--amber);height:6px;cursor:pointer}
+  .err{color:var(--red);font-size:15px;margin-top:12px;min-height:20px;font-weight:600}
+  .presets{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .presets button{background:transparent;border:1.5px solid var(--line);color:var(--muted);border-radius:999px;
+    padding:8px 16px;font-size:14px;font-family:var(--mono);cursor:pointer;transition:all .15s}
+  .presets button:hover{border-color:var(--amber);color:var(--amber2)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .stat{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .stat .k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .stat .v{font-family:var(--mono);font-size:23px;font-weight:700;word-break:break-all}
+  .stat .v.amber{color:var(--amber2)} .stat .v.green{color:var(--green)}
+  .stat .s{color:var(--muted);font-size:13.5px;margin-top:5px}
+  h2{font-size:19px;margin-bottom:14px}
+  h2 span{color:var(--amber)}
+  .bin{font-family:var(--mono);font-size:19px;line-height:2.1;overflow-x:auto;white-space:nowrap}
+  .bin .lab{display:inline-block;width:118px;color:var(--muted);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+  .bit-net{color:var(--amber2);font-weight:700}
+  .bit-host{color:#7ea6e8}
+  .dot{color:var(--muted)}
+  .legend{display:flex;gap:26px;margin-top:10px;color:var(--muted);font-size:14.5px;flex-wrap:wrap}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+  .actions{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{background:linear-gradient(145deg,var(--amber),#d98a06);color:#14100a;border:none;border-radius:12px;
+    padding:13px 24px;font-size:16px;font-weight:800;cursor:pointer}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+  .btn:hover{filter:brightness(1.07)}
+  .note{color:var(--muted);font-size:15px;line-height:1.65}
+  .note b{color:var(--text)}
+  footer{margin-top:30px;color:var(--muted);font-size:15px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer b{color:var(--text)}
+  footer a{color:var(--amber2);text-decoration:none}
+  @media(max-width:760px){.inputs,.grid{grid-template-columns:1fr}.tag{margin-left:0}h1{font-size:28px}.bin{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">WA</div>
+    <h1>Subnet<span>Lab</span></h1>
+  </header>
+  <p class="tag">IPv4 subnet calculator — network, broadcast, usable hosts &amp; the binary behind it. Instant, no sign-up.</p>
+
+  <section class="panel">
+    <div class="inputs">
+      <div>
+        <label for="ip">IP address</label>
+        <input type="text" id="ip" value="172.16.35.200" spellcheck="false" autocomplete="off" inputmode="decimal">
+      </div>
+      <div>
+        <label for="prefix">Prefix length (CIDR)</label>
+        <div class="prefixRow">
+          <input type="range" id="prefix" min="0" max="32" value="20" step="1">
+          <div class="prefixVal" id="prefixVal">/20</div>
+        </div>
+      </div>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section class="panel">
+    <div class="grid" id="stats"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Binary view — <span>network bits vs host bits</span></h2>
+    <div class="bin" id="binary"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--amber)"></span>Network bits</span>
+      <span><span class="sw" style="background:#7ea6e8"></span>Host bits</span>
+      <span id="bitCount"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>How to read this</h2>
+    <p class="note" id="explain"></p>
+    <div class="actions" style="margin-top:18px">
+      <button class="btn" id="copyBtn">Copy results</button>
+      <button class="btn ghost" id="randomBtn">Try a random IP</button>
+    </div>
+  </section>
+
+  <footer>
+    <span>Built by <b>Waqas Ahmad</b> · BS Computer Science, CUSIT Peshawar</span>
+    <span><a href="https://github.com/waqas-ahmad-cs" target="_blank" rel="noopener">GitHub</a> ·
+    <a href="https://www.linkedin.com/in/waqas-ahmad-92169a293/" target="_blank" rel="noopener">LinkedIn</a></span>
+  </footer>
+</div>
+
+<script src="subnet.js"></script>
+<script>
+(function(){
+  "use strict";
+  var ipEl=document.getElementById("ip"), preEl=document.getElementById("prefix"),
+      preVal=document.getElementById("prefixVal"), errEl=document.getElementById("err"),
+      statsEl=document.getElementById("stats"), binEl=document.getElementById("binary"),
+      explainEl=document.getElementById("explain"), bitCountEl=document.getElementById("bitCount");
+  var last=null;
+
+  var presets=[["192.168.1.10",24],["10.0.0.5",8],["172.16.35.200",20],["203.0.113.77",26],["8.8.8.8",32]];
+  var presetsEl=document.getElementById("presets");
+  presets.forEach(function(p){
+    var b=document.createElement("button");
+    b.textContent=p[0]+" /"+p[1];
+    b.onclick=function(){ipEl.value=p[0];preEl.value=p[1];render();};
+    presetsEl.appendChild(b);
+  });
+
+  function fmt(n){return n.toLocaleString("en-US");}
+  function stat(k,v,cls,s){
+    return '<div class="stat"><div class="k">'+k+'</div><div class="v '+(cls||"")+'">'+v+'</div>'+
+           (s?'<div class="s">'+s+'</div>':"")+"</div>";
+  }
+  function colorBits(binary,prefix){
+    var bits=binary.replace(/\./g,""), out="";
+    for(var i=0;i<32;i++){
+      if(i>0&&i%8===0)out+='<span class="dot">.</span>';
+      out+='<span class="'+(i<prefix?"bit-net":"bit-host")+'">'+bits[i]+"</span>";
+    }
+    return out;
+  }
+
+  function render(){
+    var prefix=parseInt(preEl.value,10);
+    preVal.textContent="/"+prefix;
+    var r=SubnetLab.calculate(ipEl.value,prefix);
+    if(r.error){
+      errEl.textContent=r.error; ipEl.classList.add("bad"); last=null; return;
+    }
+    errEl.textContent=""; ipEl.classList.remove("bad"); last=r;
+    var warn=r.isNetworkAddress?"This is the network address itself — not assignable to a host.":
+             r.isBroadcastAddress?"This is the broadcast address — not assignable to a host.":"";
+    statsEl.innerHTML=
+      stat("Network address",r.network,"amber")+
+      stat("Broadcast address",r.broadcast,"amber")+
+      stat("Subnet mask",r.netmask,"","Wildcard: "+r.wildcard)+
+      stat("First usable host",r.firstHost,"green")+
+      stat("Last usable host",r.lastHost,"green")+
+      stat("Usable hosts",fmt(r.usableHosts),"green","of "+fmt(r.totalAddresses)+" total addresses")+
+      stat("IP class",r.ipClass)+
+      stat("Address type",r.ipType)+
+      stat("CIDR notation",r.network+"/"+r.prefix,"amber",warn);
+    binEl.innerHTML=
+      '<div><span class="lab">IP address</span>'+colorBits(r.binary.ip,prefix)+"</div>"+
+      '<div><span class="lab">Subnet mask</span>'+colorBits(r.binary.mask,prefix)+"</div>"+
+      '<div><span class="lab">Network</span>'+colorBits(r.binary.network,prefix)+"</div>";
+    bitCountEl.textContent=prefix+" network bits · "+(32-prefix)+" host bits";
+    explainEl.innerHTML="The first <b>"+prefix+" bits</b> identify the network; the remaining <b>"+(32-prefix)+
+      " bits</b> identify hosts inside it. That gives <b>"+fmt(r.totalAddresses)+"</b> addresses in this subnet"+
+      (prefix<31?", minus the network and broadcast addresses = <b>"+fmt(r.usableHosts)+" usable hosts</b>.":
+       prefix===31?" — a /31 point-to-point link where both addresses are usable (RFC 3021).":
+       " — a /32 host route pointing to exactly one device.");
+  }
+
+  // Shareable links: ?ip=192.168.1.10&prefix=24
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get("ip"))ipEl.value=q.get("ip");
+    if(q.get("prefix")!==null&&q.get("prefix")!=="")preEl.value=q.get("prefix");
+  }catch(e){}
+
+  ipEl.addEventListener("input",render);
+  preEl.addEventListener("input",render);
+
+  document.getElementById("copyBtn").onclick=function(){
+    if(!last)return;
+    var t="SubnetLab results for "+last.ip+"/"+last.prefix+"\n"+
+      "Network: "+last.network+"\nBroadcast: "+last.broadcast+"\nSubnet mask: "+last.netmask+
+      "\nWildcard: "+last.wildcard+"\nUsable range: "+last.firstHost+" – "+last.lastHost+
+      "\nUsable hosts: "+fmt(last.usableHosts)+" of "+fmt(last.totalAddresses)+
+      "\nClass "+last.ipClass+" · "+last.ipType;
+    var btn=this;
+    function done(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent="Copy results";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,done);}
+    else{done();}
+  };
+  document.getElementById("randomBtn").onclick=function(){
+    function o(){return Math.floor(Math.random()*256);}
+    ipEl.value=o()+"."+o()+"."+o()+"."+o();
+    preEl.value=8+Math.floor(Math.random()*23);
+    render();
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
